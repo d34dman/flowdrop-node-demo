@@ -1,6 +1,6 @@
-# FlowDrop - Drupal Workflow Editor
+# FlowDrop - Visual Workflow Editor
 
-A powerful visual workflow editor for Drupal that enables drag-and-drop creation of complex workflows with AI integration, data processing, and automation capabilities.
+A powerful visual workflow editor built with SvelteKit that enables drag-and-drop creation of complex workflows with AI integration, data processing, and automation capabilities.
 
 ## 🚀 Features
 
@@ -11,39 +11,40 @@ A powerful visual workflow editor for Drupal that enables drag-and-drop creation
 - **File Operations**: Upload, download, and file processing
 - **Conditional Logic**: Advanced branching and decision-making nodes
 - **Real-time Execution**: Live workflow execution with status monitoring
-- **Drupal Native**: Built specifically for Drupal 10/11
+- **SvelteKit Application**: Full-featured web application with SSR support
+- **Node.js Server**: Standalone server deployment
 
 ## 📁 Project Structure
 
 ```
-flowdrop/
-├── src/                          # Core PHP classes
-│   ├── Service/NodeRuntime/      # Node execution engine
-│   ├── Plugin/FlowDropNodeProcessor/  # 25+ node processors
-│   ├── Attribute/                # Plugin discovery attributes
-│   └── Exception/                # Custom exception classes
-├── modules/                      # Drupal sub-modules
-│   ├── flowdrop_workflow/        # Workflow entity management
-│   ├── flowdrop_ui/             # Svelte frontend application
-│   ├── flowdrop_node_type/      # Node type definitions
-│   ├── flowdrop_node_category/  # Node categorization
-│   ├── flowdrop_pipeline/       # Pipeline management
-│   ├── flowdrop_job/           # Job execution system
-│   ├── flowdrop_runner/        # Workflow execution engine
-│   └── flowdrop_ai/            # AI integration features
-├── js/                         # Drupal JavaScript integration
-└── config/                     # Drupal configuration
+fd-node-demo/
+├── src/                          # SvelteKit application source
+│   ├── routes/                   # SvelteKit routes
+│   │   ├── api/                  # API endpoints
+│   │   │   ├── flowdrop/         # FlowDrop API
+│   │   │   └── workflows/        # Workflow API
+│   │   ├── workflow/             # Workflow pages
+│   │   └── +page.svelte          # Home page
+│   ├── lib/                      # Shared components and utilities
+│   │   ├── components/           # Svelte components
+│   │   ├── services/             # Business logic services
+│   │   ├── stores/               # Svelte stores
+│   │   └── types/                # TypeScript type definitions
+│   └── app.html                  # HTML template
+├── static/                       # Static assets
+├── build/                        # Built application (after npm run build)
+└── dist/                         # Compiled TypeScript
 ```
 
 ## 🏗️ Architecture
 
 ### Core Components
 
-1. **Plugin System**: Attribute-based discovery of node processors
-2. **Node Runtime**: Execution engine for workflow nodes
-3. **Workflow Engine**: Drupal entity-based workflow management
-4. **Frontend**: Svelte-based visual editor
-5. **API Layer**: RESTful API for workflow operations
+1. **SvelteKit Framework**: Full-stack web application framework
+2. **Visual Editor**: XYFlow-based drag-and-drop workflow editor
+3. **API Layer**: RESTful API for workflow operations
+4. **Node Runtime**: Execution engine for workflow nodes
+5. **State Management**: Svelte stores for application state
 
 ### Node Categories
 
@@ -59,43 +60,90 @@ flowdrop/
 
 ### Prerequisites
 
-- Drupal 10 or 11
-- PHP 8.1+
-- Node.js 18+ (for frontend development)
+- Node.js 18+ 
+- npm or pnpm
 
 ### Installation Steps
 
-1. **Install the module**:
+1. **Install dependencies**:
 
    ```bash
-   # Copy to your Drupal modules directory
-   cp -r flowdrop /path/to/drupal/web/modules/custom/
-   ```
-
-2. **Enable the module**:
-
-   ```bash
-   ddev drush en flowdrop flowdrop_workflow flowdrop_ui
-   ```
-
-3. **Build the frontend**:
-
-   ```bash
-   cd modules/flowdrop_ui/app/flowdrop
    npm install
-   npm run build:iife
    ```
 
-4. **Clear Drupal cache**:
+2. **Start development server**:
+
    ```bash
-   ddev drush cr
+   npm run dev
    ```
+
+   The application will be available at `http://localhost:5173`
+
+3. **Build for production**:
+
+   ```bash
+   npm run build
+   ```
+
+4. **Start production server**:
+
+   ```bash
+   npm start
+   ```
+
+   The production server will run on port 3000 by default (configurable via `PORT` environment variable)
 
 ## 🎯 Usage
 
-### Accessing the Workflow Editor
+### Development
 
-1. Navigate to `/admin/structure/flowdrop-workflow`
+Start the development server with hot module replacement:
+
+```bash
+npm run dev
+
+# Or specify a different port
+npm run dev -- --port 3000
+```
+
+### Production Deployment
+
+Build and run the application in production mode:
+
+```bash
+# Build the application
+npm run build
+
+# Start the Node.js server
+npm start
+
+# With custom port
+PORT=8080 npm start
+```
+
+### Docker Deployment (Optional)
+
+You can create a Dockerfile for containerized deployment:
+
+```dockerfile
+FROM node:18-alpine
+
+WORKDIR /app
+
+COPY package*.json ./
+RUN npm ci --only=production
+
+COPY . .
+RUN npm run build
+
+EXPOSE 3000
+
+CMD ["node", "build/index.js"]
+```
+
+### Accessing the Application
+
+1. Navigate to the root URL
 2. Create a new workflow or edit an existing one
 3. Use the visual editor to build your workflow
 
@@ -105,7 +153,7 @@ flowdrop/
 2. **Configure Nodes**: Set parameters and configuration for each node
 3. **Connect Nodes**: Create connections between node inputs and outputs
 4. **Test Execution**: Use the execution panel to test your workflow
-5. **Save & Deploy**: Save your workflow for production use
+5. **Save & Deploy**: Save your workflow for later use
 
 ### Available Node Types
 
@@ -193,193 +241,136 @@ flowdrop/
 
 ### Frontend Development
 
-The frontend is a Svelte application located in `modules/flowdrop_ui/app/flowdrop/`.
+This is a SvelteKit application with a comprehensive development setup:
 
 ```bash
-cd modules/flowdrop_ui/app/flowdrop
-npm run dev          # Development server
-npm run build:iife   # Build for Drupal integration
+npm run dev          # Start development server
+npm run build        # Build for production
+npm run preview      # Preview production build
+npm run check        # Type check
 npm run test         # Run tests
+npm run lint         # Lint code
+npm run format       # Format code
+```
+
+### Building as a Library (Optional)
+
+If you need to build FlowDrop as a library for integration with other systems:
+
+```bash
+npm run build:drupal      # Build IIFE bundle for Drupal
+npm run build:production  # Build standalone library bundle
 ```
 
 ## 📚 API Documentation
 
-### IIFE Integration API
-
-The FlowDrop library can be integrated into Drupal using the IIFE (Immediately Invoked Function Expression) build. The library provides two main mounting functions:
-
-#### Mounting Functions
-
-```javascript
-// Mount the full FlowDrop App
-window.FlowDrop.mountFlowDropApp(container, options);
-
-// Mount just the WorkflowEditor component
-window.FlowDrop.mountWorkflowEditor(container, options);
-```
-
-#### Configuration Options
-
-```javascript
-// Basic usage with default configuration
-window.FlowDrop.mountWorkflowEditor(container, {
-	workflow: myWorkflow,
-	nodes: availableNodes
-});
-
-// Advanced usage with custom endpoint configuration
-window.FlowDrop.mountWorkflowEditor(container, {
-	workflow: myWorkflow,
-	nodes: availableNodes,
-	endpointConfig: {
-		baseUrl: '/api/flowdrop',
-		endpoints: {
-			nodes: {
-				list: '/nodes',
-				get: '/nodes/{id}',
-				byCategory: '/nodes?category={category}',
-				metadata: '/nodes/{id}/metadata'
-			},
-			workflows: {
-				list: '/workflows',
-				get: '/workflows/{id}',
-				create: '/workflows',
-				update: '/workflows/{id}',
-				delete: '/workflows/{id}',
-				validate: '/workflows/validate',
-				export: '/workflows/{id}/export',
-				import: '/workflows/import'
-			},
-			executions: {
-				execute: '/workflows/{id}/execute',
-				status: '/executions/{id}',
-				cancel: '/executions/{id}/cancel',
-				logs: '/executions/{id}/logs',
-				history: '/executions'
-			}
-		},
-		timeout: 30000,
-		retry: {
-			enabled: true,
-			maxAttempts: 3,
-			delay: 1000,
-			backoff: 'exponential'
-		},
-		auth: {
-			type: 'bearer',
-			token: 'your-auth-token'
-		}
-	}
-});
-```
-
-#### Drupal Integration Example
-
-```javascript
-// Drupal behavior for FlowDrop integration
-Drupal.behaviors.flowdropWorkflowEditor = {
-	attach: function (context, settings) {
-		const container = context.querySelector('.flowdrop-workflow-editor');
-		if (container && window.FlowDrop) {
-			window.FlowDrop.mountWorkflowEditor(container, {
-				endpointConfig: settings.flowdrop.endpointConfig,
-				workflow: settings.flowdrop.workflow,
-				nodes: settings.flowdrop.nodes
-			});
-		}
-	}
-};
-```
-
 ### REST API Endpoints
+
+The application exposes the following API endpoints:
 
 #### Workflows
 
-- `GET /api/flowdrop/workflows` - List workflows
-- `POST /api/flowdrop/workflows` - Create workflow
-- `GET /api/flowdrop/workflows/{id}` - Get workflow
-- `PUT /api/flowdrop/workflows/{id}` - Update workflow
-- `DELETE /api/flowdrop/workflows/{id}` - Delete workflow
-- `POST /api/flowdrop/workflows/{id}/execute` - Execute workflow
+- `GET /api/workflows` - List workflows
+- `POST /api/workflows` - Create workflow
+- `GET /api/workflows/{id}` - Get workflow
+- `PUT /api/workflows/{id}` - Update workflow
+- `DELETE /api/workflows/{id}` - Delete workflow
 
-#### Nodes
+#### FlowDrop Nodes
 
-- `GET /api/flowdrop/nodes` - List available nodes
-- `GET /api/flowdrop/nodes/{id}` - Get node metadata
-- `GET /api/flowdrop/nodes?category={category}` - Filter by category
+- `GET /api/flowdrop/nodes` - List available node types
+- `POST /api/flowdrop/nodes` - Create/register new node
+- `GET /api/flowdrop/nodes/{id}` - Get node details
 
-#### Executions
+#### Port Configuration
 
-- `GET /api/flowdrop/executions/active` - Active executions
-- `GET /api/flowdrop/executions/{id}/state` - Execution status
+- `GET /api/flowdrop/port-config` - Get port configuration for nodes
 
 ### Node Configuration Schema
 
 Each node type defines its configuration schema:
 
-```json
-{
-	"type": "object",
-	"properties": {
-		"setting1": {
-			"type": "string",
-			"title": "Setting 1",
-			"description": "Description of setting"
-		},
-		"setting2": {
-			"type": "number",
-			"default": 0
-		}
-	}
+```typescript
+interface NodeConfigSchema {
+	type: "object";
+	properties: {
+		[key: string]: {
+			type: string;
+			title?: string;
+			description?: string;
+			default?: unknown;
+		};
+	};
 }
 ```
 
 ## 🔒 Security
 
-- All API endpoints require appropriate Drupal permissions
-- Input validation on all node processors
-- Exception handling for failed executions
-- Logging of all workflow operations
+- CSRF protection enabled on all API routes
+- Input validation on all endpoints
+- Type-safe API with TypeScript
+- Error handling and logging
+- Secure server-side rendering
 
 ## 🧪 Testing
 
-### Backend Testing
+### Unit Tests
 
 ```bash
-ddev drush test:run flowdrop
+npm run test:unit
 ```
 
-### Frontend Testing
+### End-to-End Tests
 
 ```bash
-cd modules/flowdrop_ui/app/flowdrop
-npm run test:unit
 npm run test:e2e
 ```
 
-## 📝 Logging
+### Type Checking
 
-Workflow execution is logged through Drupal's logging system:
+```bash
+npm run check
+```
 
-```php
-$this->loggerFactory->get('flowdrop')->info('Workflow executed', [
-  'workflow_id' => $workflowId,
-  'execution_time' => $executionTime,
-]);
+## 📝 Environment Variables
+
+The application supports the following environment variables:
+
+- `PORT` - Server port (default: 3000)
+- `HOST` - Server host (default: 0.0.0.0)
+- `ORIGIN` - Application origin for CSRF protection
+
+Create a `.env` file in the project root:
+
+```bash
+PORT=3000
+HOST=0.0.0.0
+ORIGIN=http://localhost:3000
 ```
 
 ## 🤝 Contributing
 
-Not accepting Contribution until the module stabilizes. Stay tuned.
+Not accepting contributions until the project stabilizes. Stay tuned.
 
 ## 🆘 Support
 
 For issues and questions:
 
-- Check the API documentation in `modules/flowdrop_ui/app/flowdrop/API.md`
-- Review the security guidelines in `modules/flowdrop_ui/app/flowdrop/SECURITY.md`
+- Check the API documentation in `API.md`
+- Review the security guidelines if available
 - Create an issue in the project repository
+
+## 📦 Technology Stack
+
+- **Framework**: SvelteKit 2.x with Svelte 5
+- **Language**: TypeScript 5.x
+- **Build Tool**: Vite 6.x
+- **Workflow Editor**: @xyflow/svelte
+- **Icons**: @iconify/svelte
+- **Styling**: CSS with modern features
+- **Server**: Node.js with adapter-node
+- **Testing**: Vitest + Playwright
 
 ---
 
-**FlowDrop** - Empowering Drupal with visual workflow automation.
+**FlowDrop** - Visual workflow automation with SvelteKit.
