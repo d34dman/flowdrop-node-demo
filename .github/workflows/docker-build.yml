@@ -36,11 +36,12 @@ jobs:
   build-and-push:
     runs-on: ubuntu-latest
     
-    # Required permissions for GHCR
+    # Required permissions for GHCR and attestations
     permissions:
       contents: read
       packages: write
       id-token: write
+      attestations: write
     
     steps:
       # Checkout the repository
