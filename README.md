@@ -123,7 +123,22 @@ PORT=8080 npm start
 
 ### Docker Deployment
 
-FlowDrop includes production-ready Docker configuration:
+FlowDrop includes production-ready Docker configuration and automated builds via GitHub Actions.
+
+#### Using Pre-built Images (from GitHub Actions)
+
+```bash
+# Pull from GitHub Container Registry
+docker pull ghcr.io/OWNER/REPO:latest
+
+# Run the container
+docker run -d \
+  -p 3000:3000 \
+  -e PUBLIC_API_BASE_URL=https://api.example.com/flowdrop \
+  ghcr.io/OWNER/REPO:latest
+```
+
+#### Building Locally
 
 ```bash
 # Quick start with Docker Compose
@@ -132,13 +147,9 @@ docker-compose up -d
 # Or build and run manually
 docker build -t flowdrop:latest .
 docker run -d -p 3000:3000 --name flowdrop flowdrop:latest
-
-# View logs
-docker-compose logs -f
 ```
 
-**See [`DOCKER-QUICKSTART.md`](DOCKER-QUICKSTART.md) for quick commands**  
-**See [`DOCKER.md`](DOCKER.md) for comprehensive Docker documentation**
+**See [`.github/DOCKER_DEPLOYMENT.md`](.github/DOCKER_DEPLOYMENT.md) for GitHub Actions deployment documentation**
 
 ### Accessing the Application
 

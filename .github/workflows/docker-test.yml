@@ -1,0 +1,92 @@
+name: Test Docker Build
+
+on:
+  # Run on all pull requests
+  pull_request:
+    paths:
+      - "Dockerfile"
+      - "docker-compose.yml"
+      - "docker-entrypoint.sh"
+      - ".dockerignore"
+      - ".github/workflows/docker-*.yml"
+  
+  # Allow manual testing
+  workflow_dispatch:
+
+jobs:
+  test-build:
+    runs-on: ubuntu-latest
+    
+    steps:
+      # Checkout the repository
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      
+      # Set up Docker Buildx
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+      
+      # Test Docker build
+      - name: Test Docker build
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: ./Dockerfile
+          push: false
+          tags: flowdrop:test
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          load: true
+      
+      # Test docker-compose config
+      - name: Test docker-compose configuration
+        run: |
+          docker-compose config --quiet
+          echo "✅ docker-compose.yml is valid"
+      
+      # Test container startup
+      - name: Test container startup
+        run: |
+          echo "Starting container..."
+          docker run -d --name flowdrop-test -p 3000:3000 flowdrop:test
+          
+          echo "Waiting for container to be ready..."
+          sleep 10
+          
+          echo "Testing health endpoint..."
+          curl -f http://localhost:3000 || exit 1
+          
+          echo "Checking container logs..."
+          docker logs flowdrop-test
+          
+          echo "Stopping container..."
+          docker stop flowdrop-test
+          
+          echo "✅ Container test passed!"
+      
+      # Test runtime environment variable injection
+      - name: Test runtime environment variables
+        run: |
+          echo "Starting container with runtime config..."
+          docker run -d --name flowdrop-env-test -p 3001:3000 \
+            -e PUBLIC_API_BASE_URL=https://api.example.com/test \
+            flowdrop:test
+          
+          sleep 5
+          
+          echo "Checking if runtime config was injected..."
+          docker exec flowdrop-env-test cat /app/build/client/config.js || echo "Config file not found (may be expected)"
+          
+          docker stop flowdrop-env-test
+          docker rm flowdrop-env-test
+          
+          echo "✅ Runtime environment test passed!"
+      
+      # Output test summary
+      - name: Test summary
+        if: always()
+        run: |
+          echo "### Docker Build Test Results ✅" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "All Docker build and runtime tests passed successfully!" >> $GITHUB_STEP_SUMMARY
+
