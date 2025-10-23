@@ -1,20 +1,17 @@
 name: Build and Push Docker Image
 
 on:
-  # Trigger on pushes to main branch
+  # Trigger on pushes to main branch or version tags
   push:
     branches:
       - main
+    tags:
+      - "v*.*.*"
     # Ignore changes to documentation and config files
     paths-ignore:
       - "**.md"
       - ".gitignore"
       - ".editorconfig"
-  
-  # Trigger on version tags
-  push:
-    tags:
-      - "v*.*.*"
   
   # Trigger on pull requests to main (build only, don't push)
   pull_request:
@@ -27,7 +24,7 @@ on:
       push_image:
         description: "Push image to registry"
         required: false
-        default: "true"
+        default: true
         type: boolean
 
 # Environment variables
