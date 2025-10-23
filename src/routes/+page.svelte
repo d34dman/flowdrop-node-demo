@@ -10,7 +10,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
-	import { defaultApiConfig, getEndpointUrl } from '$lib/config/apiConfig';
+	import { getDefaultApiConfig, getEndpointUrl } from '$lib/config/apiConfig';
 	import Icon from '@iconify/svelte';
 	import {
 		apiToasts,
@@ -53,8 +53,9 @@
 			loading = true;
 			error = null;
 
-			// Use configured endpoint
-			const url = getEndpointUrl(defaultApiConfig, defaultApiConfig.endpoints.workflows.list);
+			// Use configured endpoint with runtime config support
+			const apiConfig = getDefaultApiConfig();
+			const url = getEndpointUrl(apiConfig, apiConfig.endpoints.workflows.list);
 			const response = await fetch(url);
 
 			if (!response.ok) {

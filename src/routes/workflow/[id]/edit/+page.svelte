@@ -2,7 +2,7 @@
 	import App from '$lib/components/App.svelte';
 	import { page } from '$app/stores';
 	import { onMount } from 'svelte';
-	import { defaultApiConfig, getEndpointUrl, type ApiConfig } from '$lib/config/apiConfig';
+	import { getDefaultApiConfig, getEndpointUrl, type ApiConfig } from '$lib/config/apiConfig';
 	import { apiToasts, workflowToasts, dismissToast } from '$lib/services/toastService.js';
 
 	/**
@@ -20,8 +20,8 @@
 	// Get workflow ID from URL
 	let workflowId = $derived($page.params.id);
 
-	// API configuration - can be customized via props or environment
-	let apiConfig = $state<ApiConfig>(defaultApiConfig);
+	// API configuration - will be initialized in onMount to support runtime config
+	let apiConfig = $state<ApiConfig | null>(null);
 
 	// Workflow data state
 	let workflow = $state<WorkflowEdit | null>(null);
@@ -62,7 +62,7 @@
 
 	// Fetch workflow data from API
 	async function fetchWorkflow() {
-		if (!workflowId) return;
+		if (!workflowId || !apiConfig) return;
 		// Show loading toast
 		const loadingToast = apiToasts.loading('Loading workflow');
 
@@ -147,6 +147,9 @@
 
 	// Load workflow on mount
 	onMount(() => {
+		// Initialize API configuration with runtime support
+		apiConfig = getDefaultApiConfig();
+		
 		// Calculate optimal canvas dimensions
 		calculateCanvasDimensions();
 

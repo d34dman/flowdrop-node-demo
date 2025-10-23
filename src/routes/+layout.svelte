@@ -14,14 +14,14 @@
 		globalSaveWorkflow,
 		globalExportWorkflow
 	} from '$lib/services/globalSave.js';
-	import { defaultApiConfig, getEndpointUrl, type ApiConfig } from '$lib/config/apiConfig';
+	import { getDefaultApiConfig, getEndpointUrl, type ApiConfig } from '$lib/config/apiConfig';
 	import { Toaster } from 'svelte-5-french-toast';
 	import { apiToasts } from '$lib/services/toastService.js';
 
 	let { children } = $props();
 
-	// API configuration
-	let apiConfig = $state<ApiConfig>(defaultApiConfig);
+	// API configuration - will be initialized in onMount to support runtime config
+	let apiConfig = $state<ApiConfig | null>(null);
 
 	// Workflow name for breadcrumbs
 	let workflowName = $state<string | null>(null);
@@ -30,6 +30,9 @@
 	 * Fetch workflow name for breadcrumbs
 	 */
 	async function fetchWorkflowName(workflowId: string) {
+		// Wait for apiConfig to be initialized
+		if (!apiConfig) return;
+		
 		try {
 			const url = getEndpointUrl(apiConfig, apiConfig.endpoints.workflows.get, { id: workflowId });
 			const response = await fetch(url);
@@ -44,8 +47,12 @@
 		}
 	}
 
-	// Initialize global save functions on mount
+	// Initialize global save functions and API config on mount
 	onMount(() => {
+		// Initialize API configuration with runtime support
+		// This must happen in onMount to ensure window.__FLOWDROP_CONFIG__ is available
+		apiConfig = getDefaultApiConfig();
+		
 		initializeGlobalSave();
 
 		// Listen for breadcrumb updates

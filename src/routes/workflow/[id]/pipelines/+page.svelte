@@ -11,7 +11,7 @@
 	import Icon from '@iconify/svelte';
 	import StatusIcon from '$lib/components/StatusIcon.svelte';
 	import StatusLabel from '$lib/components/StatusLabel.svelte';
-	import { defaultApiConfig, getEndpointUrl } from '$lib/config/apiConfig';
+	import { getDefaultApiConfig, getEndpointUrl } from '$lib/config/apiConfig';
 	import { apiToasts, pipelineToasts, dismissToast } from '$lib/services/toastService.js';
 	import type { NodeExecutionStatus } from '$lib/types/index.js';
 
@@ -58,7 +58,8 @@
 			loading = true;
 			error = null;
 
-			const apiUrl = getEndpointUrl(defaultApiConfig, '/workflow/{workflow_id}/pipelines', {
+			const apiConfig = getDefaultApiConfig();
+			const apiUrl = getEndpointUrl(apiConfig, '/workflow/{workflow_id}/pipelines', {
 				workflow_id: workflowId
 			});
 			const response = await fetch(apiUrl, {
@@ -88,7 +89,8 @@
 		if (!workflowId) return;
 
 		try {
-			const apiUrl = getEndpointUrl(defaultApiConfig, '/workflows/{id}', { id: workflowId });
+			const apiConfig = getDefaultApiConfig();
+			const apiUrl = getEndpointUrl(apiConfig, '/workflows/{id}', { id: workflowId });
 			const response = await fetch(apiUrl, {
 				method: 'GET',
 				headers: {
