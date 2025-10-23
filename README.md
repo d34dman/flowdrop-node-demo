@@ -121,25 +121,24 @@ npm start
 PORT=8080 npm start
 ```
 
-### Docker Deployment (Optional)
+### Docker Deployment
 
-You can create a Dockerfile for containerized deployment:
+FlowDrop includes production-ready Docker configuration:
 
-```dockerfile
-FROM node:18-alpine
+```bash
+# Quick start with Docker Compose
+docker-compose up -d
 
-WORKDIR /app
+# Or build and run manually
+docker build -t flowdrop:latest .
+docker run -d -p 3000:3000 --name flowdrop flowdrop:latest
 
-COPY package*.json ./
-RUN npm ci --only=production
-
-COPY . .
-RUN npm run build
-
-EXPOSE 3000
-
-CMD ["node", "build/index.js"]
+# View logs
+docker-compose logs -f
 ```
+
+**See [`DOCKER-QUICKSTART.md`](DOCKER-QUICKSTART.md) for quick commands**  
+**See [`DOCKER.md`](DOCKER.md) for comprehensive Docker documentation**
 
 ### Accessing the Application
 

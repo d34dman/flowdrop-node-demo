@@ -1,0 +1,74 @@
+# FlowDrop Docker Compose Configuration
+# Note: version field is no longer required in Docker Compose v2+
+
+services:
+  # FlowDrop Application
+  flowdrop:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        # Build-time API URL (optional - can be overridden at runtime)
+        - VITE_API_BASE_URL=${VITE_API_BASE_URL:-}
+    image: flowdrop:latest
+    container_name: flowdrop-app
+    restart: unless-stopped
+    
+    # Port mapping
+    ports:
+      - "3000:3000"
+    
+    # Environment variables
+    environment:
+      # Server configuration
+      - NODE_ENV=production
+      - PORT=3000
+      - HOST=0.0.0.0
+      - ORIGIN=${ORIGIN:-http://localhost:3000}
+      # Runtime API configuration (takes precedence over build-time)
+      - PUBLIC_API_BASE_URL=${PUBLIC_API_BASE_URL:-}
+    
+    # Health check
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:3000', (r) => {process.exit(r.statusCode === 200 ? 0 : 1)})"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    
+    # Logging configuration
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    
+    # Resource limits (optional - adjust based on your needs)
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 1024M
+        reservations:
+          cpus: "0.5"
+          memory: 512M
+    
+    # Volumes (if you need persistent storage)
+    # volumes:
+    #   - ./data:/app/data
+    #   - ./logs:/app/logs
+    
+    # Networks
+    networks:
+      - flowdrop-network
+
+# Networks
+networks:
+  flowdrop-network:
+    driver: bridge
+
+# Volumes (if needed)
+# volumes:
+#   flowdrop-data:
+#     driver: local
+

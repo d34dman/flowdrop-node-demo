@@ -185,10 +185,10 @@
 	 * Initialize API endpoints
 	 */
 	async function initializeApiEndpoints(): Promise<void> {
-		// Use the same environment variable priority as the global save function
-		// Prioritize VITE_API_BASE_URL since it's configured correctly
-		const apiBaseUrl =
-			import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_DRUPAL_API_URL || '/api/flowdrop';
+		// Use runtime config helper to get API base URL
+		// This supports both build-time (VITE_*) and runtime (Docker) configuration
+		const { getApiBaseUrl } = await import('$lib/config/runtimeConfig.js');
+		const apiBaseUrl = getApiBaseUrl();
 
 		const config = createEndpointConfig(apiBaseUrl, {
 			auth: {
